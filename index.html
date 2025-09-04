@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Pupuk & Pestisida Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1>🌾 Kalkulator Pupuk & Pestisida PRO</h1>
+                <p>Dinas Pangan Tanaman dan Holtikultura</p>
+            </div>
+            <div class="header-right">
+                <div class="stats-card">
+                    <h3 id="totalCalculations">0</h3>
+                    <p>Perhitungan</p>
+                </div>
+                <div class="stats-card">
+                    <h3 id="totalSavings">Rp 0</h3>
+                    <p>Total Estimasi</p>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('calculator')">🧮 Kalkulator</button>
+            <button class="nav-tab" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="nav-tab" onclick="showTab('history')">📋 Riwayat</button>
+            <button class="nav-tab" onclick="showTab('analytics')">📈 Analytics</button>
+        </div>
+        
+        <!-- Calculator Tab -->
+        <div id="calculatorTab" class="tab-content active">
+            <div class="main-layout">
+                <div class="sidebar">
+                    <h2>📝 Input Data</h2>
+                    <div id="progressBar"></div>
+                    
+                    <div class="form-group">
+                        <label for="luasLahan">Luas Lahan:</label>
+                        <input type="number" id="luasLahan" step="0.1" min="0.01" placeholder="Masukkan luas lahan" required>
+                        <select id="satuanLahan" style="margin-top: 10px;">
+                            <option value="ha">Hektar (Ha)</option>
+                            <option value="m2">Meter Persegi (m²)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="jenisTanaman">Jenis Tanaman:</label>
+                        <select id="jenisTanaman" required>
+                            <option value="">Pilih Tanaman</option>
+                            <option value="padi">🌾 Padi</option>
+                            <option value="jagung">🌽 Jagung</option>
+                            <option value="cabai">🌶️ Cabai</option>
+                            <option value="tomat">🍅 Tomat</option>
+                            <option value="kangkung">🥬 Kangkung</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="faseTanaman">Fase Pertumbuhan:</label>
+                        <select id="faseTanaman" required>
+                            <option value="">Pilih Fase</option>
+                            <option value="bibit">🌱 Bibit (0-30 HST)</option>
+                            <option value="vegetatif">🍃 Vegetatif (30-60 HST)</option>
+                            <option value="generatif">🌸 Generatif (60+ HST)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="namaPetani">Nama Petani/Petugas:</label>
+                        <input type="text" id="namaPetani" placeholder="Masukkan nama" required>
+                    </div>
+                    
+                    <div class="weather-widget" id="weatherWidget">
+                        <h4>🌤️ Info Cuaca</h4>
+                        <p id="weatherInfo">Cerah, cocok untuk aplikasi</p>
+                        <small>Suhu: 28°C | Kelembaban: 75%</small>
+                    </div>
+                    
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('pupuk')">🌱 Pupuk</button>
+                        <button class="tab" onclick="switchTab('pestisida')">🛡️ Pestisida</button>
+                    </div>
+                    
+                    <div id="pupukSection">
+                        <label>Pilih Jenis Pupuk:</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="urea" name="pupuk" value="urea">
+                                <label for="urea">Urea (46% N)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="npk" name="pupuk" value="npk">
+                                <label for="npk">NPK (16-16-16)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="tsp" name="pupuk" value="tsp">
+                                <label for="tsp">TSP (36% P₂O₅)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="kcl" name="pupuk" value="kcl">
+                                <label for="kcl">KCl (60% K₂O)</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="pestisidaSection" style="display: none;">
+                        <label>Pilih Jenis Pestisida:</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="insektisida" name="pestisida" value="insektisida">
+                                <label for="insektisida">Insektisida</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="fungisida" name="pestisida" value="fungisida">
+                                <label for="fungisida">Fungisida</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="herbisida" name="pestisida" value="herbisida">
+                                <label for="herbisida">Herbisida</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="calculate-btn" onclick="hitungKebutuhan()">
+                        🧮 Hitung Kebutuhan
+                    </button>
+                    
+                    <div class="quick-tips">
+                        <h4>💡 Tips Cepat:</h4>
+                        <ul>
+                            <li>Ctrl + Enter untuk hitung</li>
+                            <li>Ctrl + R untuk reset</li>
+                            <li>Ctrl + P untuk print</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="content-area">
+                    <div class="loading" id="loadingSpinner">
+                        <div class="spinner"></div>
+                        <p>Menghitung kebutuhan...</p>
+                    </div>
+                    
+                    <div id="hasilPerhitungan" style="display: none;">
+                        <!-- Results will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboardTab" class="tab-content">
+            <div class="content-area">
+                <h2>📊 Dashboard Analytics</h2>
+                
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <h2 id="dashTotalCalc">0</h2>
+                        <p>Total Perhitungan</p>
+                    </div>
+                    <div class="summary-card">
+                        <h2 id="dashTotalCost">Rp 0</h2>
+                        <p>Total Estimasi Biaya</p>
+                    </div>
+                    <div class="summary-card">
+                        <h2 id="dashPopularPlant">-</h2>
+                        <p>Tanaman Populer</p>
+                    </div>
+                    <div class="summary-card">
+                        <h2 id="dashAvgLahan">0 Ha</h2>
+                        <p>Rata-rata Luas Lahan</p>
+                    </div>
+                </div>
+                
+                <div class="results-grid">
+                    <div class="chart-container">
+                        <h3>📈 Distribusi Tanaman</h3>
+                        <canvas id="plantChart" width="400" height="300"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>💰 Breakdown Biaya</h3>
+                        <canvas id="costChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>📊 Tren Penggunaan Bulanan</h3>
+                    <canvas id="trendChart" width="800" height="400"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- History Tab -->
+        <div id="historyTab" class="tab-content">
+            <div class="content-area">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>📋 Riwayat Perhitungan</h2>
+                    <div class="action-buttons" style="width: auto;">
+                        <button class="btn btn-warning" onclick="exportHistory()">📊 Export Excel</button>
+                        <button class="btn btn-danger" onclick="clearHistory()">🗑️ Hapus Semua</button>
+                    </div>
+                </div>
+                
+                <div id="historyContent">
+                    <p style="text-align: center; color: #6c757d; margin: 50px 0;">
+                        Belum ada riwayat perhitungan
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analytics Tab -->
+        <div id="analyticsTab" class="tab-content">
+            <div class="content-area">
+                <h2>📈 Advanced Analytics</h2>
+                
+                <div class="results-grid">
+                    <div class="result-card">
+                        <h3>🎯 Efisiensi Penggunaan</h3>
+                        <div id="efficiencyData">
+                            <p>Data akan muncul setelah ada perhitungan</p>
+                        </div>
+                    </div>
+                    <div class="result-card">
+                        <h3>📊 Statistik Detail</h3>
+                        <div id="detailedStats">
+                            <p>Data akan muncul setelah ada perhitungan</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>🔄 Perbandingan Penggunaan Pupuk vs Pestisida</h3>
+                    <canvas id="comparisonChart" width="800" height="400"></canvas>
+                </div>
+                
+                <div class="result-card">
+                    <h3>📱 Integrasi & Export</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="exportToExcel()">📊 Export Excel</button>
+                        <button class="btn btn-success" onclick="generateReport()">📄 Buat Laporan</button>
+                        <button class="btn btn-warning" onclick="syncToCloud()">☁️ Sinkronisasi</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <!-- Scripts - URUTAN PENTING -->
+    <!-- 1. Data harus dimuat terlebih dahulu -->
+    <script src="data.js"></script>
+    
+    <!-- 2. Utilitas dan fungsi bantuan -->
+    <script src="utils.js"></script>
+    
+    <!-- 3. Fungsi kalkulator utama -->
+    <script src="calculator.js"></script>
+    
+    <!-- 4. Fungsi export dan utilitas tambahan -->
+    <script src="export-util.js"></script>
+    
+    <!-- 5. Inisialisasi final -->
+    <script>
+        // Pastikan semua script sudah dimuat sebelum inisialisasi
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Initializing Calculator App...');
+            
+            // Check if all required functions are available
+            const requiredFunctions = [
+                'initializeApp', 'toggleTheme', 'showTab', 'switchTab', 
+                'hitungKebutuhan', 'exportToExcel', 'generateReport'
+            ];
+            
+            const missingFunctions = requiredFunctions.filter(func => 
+                typeof window[func] !== 'function'
+            );
+            
+            if (missingFunctions.length > 0) {
+                console.error('Missing functions:', missingFunctions);
+                showNotification('Error: Beberapa fitur tidak tersedia. Periksa file script.', 'error');
+            } else {
+                console.log('✅ All functions loaded successfully');
+                // Initialize the app if all functions are available
+                if (typeof initializeApp === 'function') {
+                    initializeApp();
+                }
+            }
+        });
+        
+        // Fallback functions jika ada yang belum terdefinisi
+        window.showNotification = window.showNotification || function(message, type) {
+            console.log(`${type.toUpperCase()}: ${message}`);
+            alert(message);
+        };
+        
+        window.capitalizeFirst = window.capitalizeFirst || function(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        };
+        
+        // Global error handler
+        window.addEventListener('error', function(e) {
+            console.error('Global error:', e.error);
+            if (typeof showNotification === 'function') {
+                showNotification('Terjadi error pada aplikasi. Periksa console untuk detail.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
